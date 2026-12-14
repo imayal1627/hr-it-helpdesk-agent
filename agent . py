@@ -1,0 +1,43 @@
+import json
+
+class HelpdeskAgent:
+    def __init__(self):
+        with open("knowledge_base.json") as f:
+            self.kb = json.load(f)
+        self.users = {
+            "YASH": {"leave_balance": 12, "payslip": "Dec: Rs.45,000"},
+            "EMP001": {"leave_balance": 8, "payslip": "Dec: Rs.52,000"}
+        }
+
+    def chat(self, user_msg, user_id="YASH"):
+        msg = user_msg.lower()
+
+        if "leave" in msg and "balance" in msg:
+            return f"Ungaluku {self.users[user_id]['leave_balance']} days leave balance irukku!"
+        if "leave" in msg and "apply" in msg:
+            return "Leave apply panniten! Manager-ku approval-ku poiruchu. Ticket ID: HR-1023"
+        if "payslip" in msg:
+            return f"Ungal payslip: {self.users[user_id]['payslip']}"
+        if "holiday" in msg:
+            return "Next Holiday: Dec 25 - Christmas, Jan 1 - New Year"
+        if "password" in msg:
+            return "Password reset link-a un mail-ku anupiten. Ticket ID: IT-2045. 10 min-la expire aagidum."
+        if "vpn" in msg:
+            return "VPN fix: 1. WiFi off/on pannunga 2. VPN app restart pannunga 3. Still issue na escalate panniten. Ticket: IT-2046"
+        if "laptop" in msg or "not working" in msg:
+            return "Laptop issue-ku ticket create panniten: IT-2047. IT team 2 hrs la contact pannuvanga."
+
+        for item in self.kb:
+            if any(k in msg for k in item["keywords"]):
+                return item["answer"]
+
+        return "Puriyala! HR-ku Leave/Payslip, IT-ku Password/VPN nu kekka mudiyuma?"
+
+if __name__ == "__main__":
+    agent = HelpdeskAgent()
+    print("Agent Ready!")
+    while True:
+        q = input("Nee: ")
+        if q == "exit":
+            break
+        print("Agent:", agent.chat(q))
