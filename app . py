@@ -1,0 +1,39 @@
+from flask import Flask, request, jsonify, render_template_string
+from agent import HelpdeskAgent
+
+app = Flask(__name__)
+agent = HelpdeskAgent()
+
+HTML = """
+<h2>HR/IT Helpdesk Agent</h2>
+<input id=q placeholder="Kekka vendiyadha type pannu...">
+<button onclick="ask()">Ask</button>
+<button onclick="voice()">Voice</button>
+<p id=ans></p>
+<script>
+async function ask(){
+  let q=document.getElementById('q').value;
+  let r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q})});
+  let d=await r.json();
+  document.getElementById('ans').innerText=d.reply;
+  speechSynthesis.speak(new SpeechSynthesisUtterance(d.reply));
+}
+function voice(){
+  let rec=new webkitSpeechRecognition();
+  rec.onresult=e=>{document.getElementById('q').value=e.results[0][0].transcript; ask();}
+  rec.start();
+}
+</script>
+"""
+
+@app.route("/")
+def home():
+    return render_template_string(HTML)
+
+@app.route("/chat", methods=["POST"])
+def chat():
+    msg = request.json.get("message", "")
+    return jsonify({"reply": agent.chat(msg)})
+
+if __name__ == "__main__":
+    app.run(debug=True)
